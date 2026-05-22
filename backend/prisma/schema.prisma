@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  code           String         @id
+  name           String
+  penaltyEndDate DateTime?    
+  borrows        BorrowRecord[]
+}
+
+model Book {
+  code    String         @id
+  title   String
+  author  String
+  stock   Int            @default(1)
+  borrows BorrowRecord[]
+}
+
+model BorrowRecord {
+  id         Int       @id @default(autoincrement())
+  memberCode String
+  bookCode   String
+  borrowDate DateTime  @default(now())
+  returnDate DateTime?
+  status     String    @default("BORROWED") 
+
+  member Member @relation(fields: [memberCode], references: [code])
+  book   Book   @relation(fields: [bookCode], references: [code])
+}
